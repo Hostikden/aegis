@@ -23,6 +23,11 @@ Route::get('/admin/orders/{order}/print-passport', [OrderPrintController::class,
     ->name('orders.print-passport')
     ->middleware(['web', 'auth']);
 
+// Сопроводительный лист детали с выполненными операциями
+Route::get('/admin/tasks/{task}/route-sheet', [\App\Http\Controllers\RouteSheetController::class, 'show'])
+    ->name('tasks.route-sheet')
+    ->middleware(['web', 'auth']);
+
 // Маршрут для печати акта входного контроля по одной строке поступления (партии)
 Route::get('/admin/receipt-lines/{receiptLine}/print-inspection-act', [InspectionActPrintController::class, 'print'])
     ->name('receipt-lines.print-inspection-act')

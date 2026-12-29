@@ -219,11 +219,12 @@ class Dashboard extends BaseDashboard implements HasTable
                         }
                     }),
 
-                Tables\Actions\Action::make('view_order')
-                    ->label('Открыть заказ')
-                    ->icon('heroicon-m-eye')
+                Tables\Actions\Action::make('details')
+                    ->label('Подробнее')
+                    ->icon('heroicon-m-document-text')
                     ->color('gray')
-                    ->url(fn (ProductionTask $record): string => OrderResource::getUrl('edit', ['record' => $record->order_id])),
+                    ->url(fn (ProductionTask $record): string => route('tasks.route-sheet', $record))
+                    ->openUrlInNewTab(),
             ]);
     }
 
