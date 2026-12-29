@@ -26,7 +26,13 @@ public function panel(Panel $panel): Panel
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login()
+            ->login(\App\Filament\Pages\Auth\Login::class)
+            ->brandName('ARGIS')
+            ->renderHook(
+                \Filament\View\PanelsRenderHook::HEAD_END,
+                fn () => view('filament.auth.login-style'),
+                scopes: \App\Filament\Pages\Auth\Login::class,
+            )
             // ВКЛЮЧАЕМ ГОРИЗОНТАЛЬНУЮ ШАПКУ: Переносит меню наверх и растягивает таблицы во всю ширину экрана!
             ->topNavigation()
             ->colors([

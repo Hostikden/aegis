@@ -5,13 +5,10 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\OrderPrintController;
 use App\Http\Controllers\InspectionActPrintController;
 
-Route::get('/', function () {
-    return view('welcome');
-});
-
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+// Все «старые» адреса ведут в админку, вход — только через /admin/login
+Route::redirect('/', '/admin');
+Route::redirect('/dashboard', '/admin')->name('dashboard');
+Route::redirect('/login', '/admin/login')->name('login');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
