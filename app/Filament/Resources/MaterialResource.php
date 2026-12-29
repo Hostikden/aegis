@@ -43,6 +43,8 @@ class MaterialResource extends Resource
 
                         Forms\Components\Select::make('steel_grade_id')
                             ->label('Марка (из справочника)')
+                            ->visible(fn (Get $get): bool => $get('name') !== 'Покупное изделие')
+                            ->required(fn (Get $get): bool => $get('name') !== 'Покупное изделие')
                             ->relationship('steelGrade', 'name')
                             ->searchable()
                             ->preload()
@@ -67,9 +69,9 @@ class MaterialResource extends Resource
                             ->disabled($isNotAdmin),
 
                         Forms\Components\TextInput::make('grade')
-                            ->label('Марка стали / Наименование изделия (текстом)')
-                            ->placeholder('09Г2С / Болт М12х40, Подшипник 204')
-                            ->helperText('Подставляется автоматически при выборе марки выше. Используется в старых печатных формах.')
+                            ->label('Наименование изделия')
+                            ->visible(fn (Get $get): bool => $get('name') === 'Покупное изделие')
+                            ->placeholder('Болт М12х40, Подшипник 204')
                             ->required()
                             ->disabled($isNotAdmin),
                     ])->columns(2),
@@ -117,10 +119,10 @@ class MaterialResource extends Resource
                                 'Покупное изделие' => 'Количество на складе (шт.)',
                                 default => 'Текущий остаток на складе, м'
                             })
-                            ->numeric()
-                            ->default(0)
-                            ->required()
-                            ->disabled($isNotAdmin),
+                            // Остаток меняется только поступлениями и списаниями.
+                            ->visibleOn('edit')
+                            ->disabled()
+                            ->dehydrated(false),
 
                         Forms\Components\Hidden::make('unit')
                             ->default(fn (Get $get) => match ($get('name')) {

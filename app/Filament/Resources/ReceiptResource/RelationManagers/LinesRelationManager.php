@@ -30,7 +30,50 @@ class LinesRelationManager extends RelationManager
                     ))
                     ->searchable()
                     ->required()
-                    ->columnSpanFull(),
+                    ->columnSpanFull()
+                    // Новый материал заводится прямо здесь, без захода на склад.
+                    ->createOptionForm([
+                        Forms\Components\Select::make('name')
+                            ->label('Тип')
+                            ->options(['Пруток' => 'Пруток', 'Труба' => 'Труба', 'Плита' => 'Плита', 'Покупное изделие' => 'Покупное изделие'])
+                            ->required()
+                            ->live(),
+                        Forms\Components\Select::make('steel_grade_id')
+                            ->label('Марка')
+                            ->options(fn () => \App\Models\SteelGrade::orderBy('name')->pluck('name', 'id'))
+                            ->searchable()
+                            ->visible(fn (Forms\Get $get) => $get('name') !== 'Покупное изделие')
+                            ->required(fn (Forms\Get $get) => $get('name') !== 'Покупное изделие'),
+                        Forms\Components\TextInput::make('grade')
+                            ->label('Наименование изделия')
+                            ->visible(fn (Forms\Get $get) => $get('name') === 'Покупное изделие')
+                            ->required(),
+                        Forms\Components\TextInput::make('diameter')
+                            ->label('Диаметр (наружный), мм')
+                            ->numeric()->minValue(0.01)->required()
+                            ->visible(fn (Forms\Get $get) => in_array($get('name'), ['Пруток', 'Труба'])),
+                        Forms\Components\TextInput::make('wall_thickness')
+                            ->label('Толщина стенки, мм')
+                            ->numeric()->minValue(0.01)->required()
+                            ->visible(fn (Forms\Get $get) => $get('name') === 'Труба'),
+                        Forms\Components\TextInput::make('thickness')
+                            ->label('Толщина плиты, мм')
+                            ->numeric()->minValue(0.01)->required()
+                            ->visible(fn (Forms\Get $get) => $get('name') === 'Плита'),
+                        Forms\Components\TextInput::make('width')
+                            ->label('Ширина плиты, мм')
+                            ->numeric()->minValue(0.01)->required()
+                            ->visible(fn (Forms\Get $get) => $get('name') === 'Плита'),
+                    ])
+                    ->createOptionUsing(fn (array $data) => Material::create($data + [
+                        'unit' => match ($data['name']) {
+                            'Плита' => 'м²',
+                            'Покупное изделие' => 'шт',
+                            default => 'м',
+                        },
+                    ])->getKey())
+                    ->createOptionAction(fn (\Filament\Forms\Components\Actions\Action $action) => $action
+                        ->visible(fn () => \App\Filament\Resources\MaterialResource::canCreate())),
 
                 Forms\Components\TextInput::make('declared_weight_kg')
                     ->label('Вес по накладной, кг')

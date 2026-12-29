@@ -39,6 +39,16 @@ class Material extends Model
         'width' => 'float',
     ];
 
+    protected static function booted(): void
+    {
+        // Текстовая марка (grade) для проката заполняется из справочника сама.
+        static::saving(function (Material $material) {
+            if ($material->name !== 'Покупное изделие' && $material->steel_grade_id) {
+                $material->grade = SteelGrade::find($material->steel_grade_id)?->name ?? $material->grade;
+            }
+        });
+    }
+
     public function steelGrade(): BelongsTo
     {
         return $this->belongsTo(SteelGrade::class);
