@@ -11,6 +11,9 @@ class MaterialLot extends Model
     use HasFactory;
 
     protected $fillable = [
+        'owner_type',
+        'owner_counterparty_id',
+        'reserved_for_order_id',
         'lot_number',
         'material_id',
         'receipt_line_id',
@@ -75,5 +78,15 @@ class MaterialLot extends Model
         }
 
         $this->save();
+    }
+
+    public function ownerCounterparty(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Counterparty::class, 'owner_counterparty_id');
+    }
+
+    public function reservedForOrder(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Order::class, 'reserved_for_order_id');
     }
 }

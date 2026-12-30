@@ -75,6 +75,17 @@ class LotsRelationManager extends RelationManager
                         default => $state,
                     }),
 
+                Tables\Columns\TextColumn::make('owner_type')
+                    ->label('Чей')
+                    ->badge()
+                    ->formatStateUsing(fn (string $state, MaterialLot $record) => $state === 'customer'
+                        ? 'Давальческий: ' . ($record->ownerCounterparty?->name ?? '—')
+                        : 'Покупной'),
+
+                Tables\Columns\TextColumn::make('reservedForOrder.order_number')
+                    ->label('Под заказ')
+                    ->placeholder('—'),
+
                 Tables\Columns\TextColumn::make('received_at')
                     ->label('Дата поступления')
                     ->date('d.m.Y')
@@ -83,6 +94,19 @@ class LotsRelationManager extends RelationManager
             ->defaultSort('received_at', 'desc')
             ->headerActions([])
             ->actions([
+                Tables\Actions\Action::make('owner')
+                    ->label('Владелец и заказ')
+                    ->icon('heroicon-m-link')
+                    ->color('gray')
+                    ->visible(fn (MaterialLot $record) => $record->status !== 'depleted')
+                    ->fillForm(fn (MaterialLot $record) => $record->only(['owner_type', 'owner_counterparty_id', 'reserved_for_order_id']))
+                    ->form(\App\Filament\Support\OwnerFields::make())
+                    ->action(fn (MaterialLot $record, array $data) => $record->update([
+                        'owner_type' => $data['owner_type'],
+                        'owner_counterparty_id' => $data['owner_type'] === 'customer' ? $data['owner_counterparty_id'] : null,
+                        'reserved_for_order_id' => $data['reserved_for_order_id'],
+                    ])),
+
                 Tables\Actions\Action::make('approve_quarantine')
                     ->label('Разрешить к использованию')
                     ->icon('heroicon-m-check-circle')

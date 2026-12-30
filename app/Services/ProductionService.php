@@ -290,11 +290,23 @@ class ProductionService
                 $remainingToDebit = $volumeToDebit;
                 $usedLotsDescription = [];
 
-                $availableLots = $material->lots()
+                $allLots = $material->lots()
                     ->where('status', 'available')
                     ->where('remaining_native_quantity', '>', 0)
                     ->orderBy('received_at')
                     ->get();
+
+                // Сначала партии под этот заказ, затем свободный покупной материал.
+                // Партии других заказов и ничейный давальческий не трогаются.
+                $availableLots = $allLots->where('reserved_for_order_id', $order->id)
+                    ->concat($allLots->whereNull('reserved_for_order_id')->where('owner_type', 'own'));
+
+                $unlotted = max(0, $material->quantity - $allLots->sum('remaining_native_quantity'));
+
+                if ($availableLots->count() < $allLots->count()
+                    && $volumeToDebit > $availableLots->sum('remaining_native_quantity') + $unlotted + 0.001) {
+                    throw new \RuntimeException("Не хватает материала «{$material->name} {$material->grade}» для заказа №{$order->order_number}. Остаток на складе принадлежит другим заказам или заказчикам.");
+                }
 
                 foreach ($availableLots as $lot) {
                     if ($remainingToDebit <= 0.0001) {
@@ -528,7 +540,16 @@ class ProductionService
                 ];
             }
 
-            $this->debitMaterialsFromReserve($order, $targetProduct);
+            try {
+                $this->debitMaterialsFromReserve($order, $targetProduct);
+            } catch (\RuntimeException $e) {
+                return [
+                    'success' => false,
+                    'error' => $e->getMessage(),
+                    'order' => $order,
+                    'order_completed' => false,
+                ];
+            }
         }
 
         $task->update([

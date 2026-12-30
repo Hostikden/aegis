@@ -75,6 +75,8 @@ class LinesRelationManager extends RelationManager
                     ->createOptionAction(fn (\Filament\Forms\Components\Actions\Action $action) => $action
                         ->visible(fn () => \App\Filament\Resources\MaterialResource::canCreate())),
 
+                ...\App\Filament\Support\OwnerFields::make(),
+
                 Forms\Components\TextInput::make('declared_weight_kg')
                     ->label('Вес по накладной, кг')
                     ->numeric()

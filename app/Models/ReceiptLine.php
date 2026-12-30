@@ -12,6 +12,9 @@ class ReceiptLine extends Model
     use HasFactory;
 
     protected $fillable = [
+        'owner_type',
+        'owner_counterparty_id',
+        'reserved_for_order_id',
         'receipt_id',
         'material_id',
         'declared_weight_kg',
@@ -108,5 +111,15 @@ class ReceiptLine extends Model
         }
 
         return round((($this->actual_weight_kg - $this->declared_weight_kg) / $this->declared_weight_kg) * 100, 2);
+    }
+
+    public function ownerCounterparty(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Counterparty::class, 'owner_counterparty_id');
+    }
+
+    public function reservedForOrder(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Order::class, 'reserved_for_order_id');
     }
 }

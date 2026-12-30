@@ -24,7 +24,7 @@ class RouteSheetController extends Controller
 
         // Нормы времени берутся из текущей техкарты детали по номеру операции.
         $product = preg_match('/\(чёртеж (.*)\)/u', $task->operation_name, $s)
-            ? Product::with('operations')->where('sku', $s[1])->first()
+            ? Product::with(['operations', 'productMaterials.material'])->where('sku', $s[1])->first()
             : null;
 
         $times = $tasks->mapWithKeys(function (ProductionTask $t) use ($product) {
@@ -39,6 +39,12 @@ class RouteSheetController extends Controller
             return [$t->id => ['prep' => $operation?->prep_time, 'piece' => $operation?->piece_time]];
         });
 
-        return view('print.route-sheet', ['task' => $task, 'order' => $task->order, 'tasks' => $tasks, 'times' => $times]);
+        return view('print.route-sheet', ['task' => $task, 'order' => $task->order, 'tasks' => $tasks, 'times' => $times, 'product' => $product,
+            // Фактически списанные партии; до списания — партии, назначенные под заказ.
+            'debits' => \App\Models\MaterialDebit::with(['lot.ownerCounterparty', 'material'])
+                ->where('order_id', $task->order_id)->where('product_id', $product?->id)->get(),
+            'reserved' => \App\Models\MaterialLot::with(['ownerCounterparty', 'material'])
+                ->where('reserved_for_order_id', $task->order_id)
+                ->whereIn('material_id', $product?->productMaterials->pluck('material_id') ?? [])->get()]);
     }
 }
