@@ -314,7 +314,7 @@ class ProductResource extends Resource
                                                     ->prefix('⏱️'),
 
                                                 Forms\Components\TextInput::make('prep_time')
-                                                    ->label('Подг.-закл. время Тпз (мин)')
+                                                    ->label('Время подготовки Тподг (мин)')
                                                     ->numeric()
                                                     ->default(0.00)
                                                     ->minValue(0)

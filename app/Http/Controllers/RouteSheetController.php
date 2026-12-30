@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Product;
 use App\Models\ProductionTask;
 
 class RouteSheetController extends Controller
@@ -21,6 +22,23 @@ class RouteSheetController extends Controller
             ->get()
             ->filter(fn (ProductionTask $t) => ! $drawing || str_contains($t->operation_name, $drawing));
 
-        return view('print.route-sheet', ['task' => $task, 'order' => $task->order, 'tasks' => $tasks]);
+        // Нормы времени берутся из текущей техкарты детали по номеру операции.
+        $product = preg_match('/\(чёртеж (.*)\)/u', $task->operation_name, $s)
+            ? Product::with('operations')->where('sku', $s[1])->first()
+            : null;
+
+        $times = $tasks->mapWithKeys(function (ProductionTask $t) use ($product) {
+            if ($t->equipment_type === 'Сборка') {
+                return [$t->id => ['prep' => $product?->assembly_prep_time, 'piece' => $product?->assembly_piece_time]];
+            }
+
+            $operation = preg_match('/Опер\. (.+?) \[/u', $t->operation_name, $n)
+                ? $product?->operations->first(fn ($o) => (string) $o->operation_number === $n[1])
+                : null;
+
+            return [$t->id => ['prep' => $operation?->prep_time, 'piece' => $operation?->piece_time]];
+        });
+
+        return view('print.route-sheet', ['task' => $task, 'order' => $task->order, 'tasks' => $tasks, 'times' => $times]);
     }
 }

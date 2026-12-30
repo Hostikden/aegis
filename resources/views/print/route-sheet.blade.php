@@ -36,7 +36,7 @@
 
     <table>
         <tr>
-            <th>Операция</th><th>Статус</th><th>Начало</th><th>Окончание</th>
+            <th>Операция</th><th>Статус</th><th>Начало</th><th>Окончание</th><th>Т подг, мин</th><th>Т шт, мин</th>
             <th>Годно</th><th>Брак</th><th>Исполнитель</th><th>Подпись</th>
         </tr>
         @foreach ($tasks as $t)
@@ -45,6 +45,8 @@
                 <td>{{ ['pending' => 'В очереди', 'in_progress' => 'В работе', 'completed' => 'Выполнена'][$t->status] ?? $t->status }}</td>
                 <td>{{ $local($t->started_at) }}</td>
                 <td>{{ $local($t->completed_at) }}</td>
+                <td>{{ $times[$t->id]['prep'] ?? '—' }}</td>
+                <td>{{ $times[$t->id]['piece'] ?? '—' }}</td>
                 <td>{{ $t->quantity_done ?: '' }}</td>
                 <td>{{ $t->quantity_scrapped ?: '' }}</td>
                 <td>{{ $t->operator?->name }}</td>
