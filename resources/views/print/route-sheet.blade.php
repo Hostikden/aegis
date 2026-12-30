@@ -47,8 +47,8 @@
                 <td>{{ $local($t->completed_at) }}</td>
                 <td>{{ $times[$t->id]['prep'] ?? '—' }}</td>
                 <td>{{ $times[$t->id]['piece'] ?? '—' }}</td>
-                <td>{{ $t->quantity_done ?: '' }}</td>
-                <td>{{ $t->quantity_scrapped ?: '' }}</td>
+                <td>{{ $t->status === 'completed' ? ($t->quantity_done ?: max(0, $t->quantity_to_do - $t->quantity_scrapped)) : '' }}</td>
+                <td>{{ $t->status === 'completed' ? (int) $t->quantity_scrapped : '' }}</td>
                 <td>{{ $t->operator?->name }}</td>
                 <td></td>
             </tr>

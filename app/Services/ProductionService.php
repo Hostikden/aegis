@@ -537,6 +537,10 @@ class ProductionService
             // по загрузке оборудования (getEquipmentLoadReport), иначе колонка
             // "Факт" там всегда будет нулевой.
             'completed_at' => now(),
+            // Годные = план минус брак. Брак пока 0; когда появится его запись,
+            // достаточно заполнить quantity_scrapped до завершения операции.
+            'quantity_scrapped' => (int) $task->quantity_scrapped,
+            'quantity_done' => max(0, $task->quantity_to_do - (int) $task->quantity_scrapped),
         ]);
 
         $orderCompleted = false;
